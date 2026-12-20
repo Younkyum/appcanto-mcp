@@ -1,0 +1,44 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Younkyum/appcanto-mcp",
+  "title": "Appcanto",
+  "description": "Query App Store, Google Play, AdMob, AdSense, GA4 revenue, payouts, ASO ranks & subscriptions.",
+  "version": "1.3.0",
+  "websiteUrl": "https://appcanto.com/en",
+  "repository": {
+    "url": "https://github.com/Younkyum/appcanto-mcp",
+    "source": "github",
+    "id": "1504076333"
+  },
+  "icons": [
+    {
+      "src": "https://appcanto.com/icon-192.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.appcanto.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Appcanto personal API key from Settings > Integrations (prefixed with 'Bearer ').",
+          "value": "Bearer {api_key}",
+          "isRequired": true,
+          "isSecret": true,
+          "variables": {
+            "api_key": {
+              "description": "Personal API key created in Appcanto Settings > Integrations (starts with act_).",
+              "format": "string",
+              "isRequired": true,
+              "isSecret": true,
+              "placeholder": "act_..."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
