@@ -1,5 +1,7 @@
 # Appcanto MCP 서버
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-younkyum-appcanto-mcp-41858d9c/badge.svg)](https://www.tensorblock.co/mcp/servers/github-younkyum-appcanto-mcp-41858d9c)
+
 [English](README.md) | 한국어
 
 **Appcanto(앱칸토)**는 인디 개발자와 소규모 앱 스튜디오를 위한 앱 수익·정산·순위(ASO) 통합 운영 대시보드입니다. 공식 **Appcanto MCP 서버**(`https://api.appcanto.com/mcp`)를 연결하면 **App Store Connect**, **Google Play**, **AdMob**, **AdSense**, **Google Analytics 4(GA4)** 데이터를 로컬 서버 설치 없이 **Claude Code**, **Claude Desktop**, **Cursor**, **Windsurf**, **VS Code** 같은 AI 클라이언트에서 바로 물어보고 분석할 수 있습니다.

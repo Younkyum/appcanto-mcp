@@ -1,5 +1,7 @@
 # Appcanto MCP Server
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-younkyum-appcanto-mcp-41858d9c/badge.svg)](https://www.tensorblock.co/mcp/servers/github-younkyum-appcanto-mcp-41858d9c)
+
 English | [한국어](README.ko.md)
 
 **Appcanto** is an app revenue, payout, and ASO analytics dashboard for indie developers and small app studios. The official **Appcanto MCP server** (`https://api.appcanto.com/mcp`) connects your **App Store Connect**, **Google Play**, **AdMob**, **AdSense**, and **Google Analytics 4 (GA4)** data directly to AI assistants — including **Claude Code**, **Claude Desktop**, **Cursor**, **Windsurf**, and **VS Code** — over stateless Streamable HTTP, with no local server installation required.
