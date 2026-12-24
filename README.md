@@ -1,5 +1,7 @@
 # Appcanto MCP Server
 
+[![Appcanto MCP connector](https://glama.ai/mcp/connectors/io.github.Younkyum/appcanto-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.Younkyum/appcanto-mcp)
+
 English | [한국어](README.ko.md)
 
 **Appcanto** is an app revenue, payout, and ASO analytics dashboard for indie developers and small app studios. The official **Appcanto MCP server** (`https://api.appcanto.com/mcp`) connects your **App Store Connect**, **Google Play**, **AdMob**, **AdSense**, and **Google Analytics 4 (GA4)** data directly to AI assistants — including **Claude Code**, **Claude Desktop**, **Cursor**, **Windsurf**, and **VS Code** — over stateless Streamable HTTP, with no local server installation required.
