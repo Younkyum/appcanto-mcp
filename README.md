@@ -173,6 +173,15 @@ Yearly billing includes a discount. Full details: [appcanto.com/en/pricing](http
 
 ---
 
+## Free Standalone Web Tools (No Sign-Up)
+
+- **[2026-2027 App Store, Google Play & AdMob Payout Calendar](https://appcanto.com/en/payout-calendar):** Fiscal month windows and estimated payout dates across all three platforms.
+- **[App Store & Google Play Fee Calculator](https://appcanto.com/en/fee-calculator):** Net take-home calculator for 15% Small Business Program vs 30% standard tier with regional VAT/GST.
+- **[App Store 100-Character Keyword Field Checker](https://appcanto.com/en/aso-keyword-checker):** Spots duplicated title/subtitle words and wasted spaces before submitting a release.
+- **[AI Agent Auto-Install Guide (`llms-install.md`)](llms-install.md):** Drop-in setup instructions for Cline, Claude Code, and Cursor.
+
+---
+
 ## Links
 
 - **Website:** [appcanto.com/en](https://appcanto.com/en) ([한국어](https://appcanto.com))
