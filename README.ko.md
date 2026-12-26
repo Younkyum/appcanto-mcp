@@ -4,11 +4,12 @@
 
 **Appcanto(앱칸토)**는 인디 개발자와 소규모 앱 스튜디오를 위한 앱 수익·정산·순위(ASO) 통합 운영 대시보드입니다. 공식 **Appcanto MCP 서버**(`https://api.appcanto.com/mcp`)를 연결하면 **App Store Connect**, **Google Play**, **AdMob**, **AdSense**, **Google Analytics 4(GA4)** 데이터를 로컬 서버 설치 없이 **Claude Code**, **Claude Desktop**, **Cursor**, **Windsurf**, **VS Code** 같은 AI 클라이언트에서 바로 물어보고 분석할 수 있습니다.
 
+- **서버 버전:** `1.4.0`
 - **원격 엔드포인트:** `https://api.appcanto.com/mcp`
 - **전송 방식:** Streamable HTTP (세션 없는 JSON-RPC 2.0 `POST`)
 - **지원 MCP 프로토콜 버전:** `2025-06-18`, `2025-03-26`, `2024-11-05`
 - **읽기 전용 REST API:** `https://api.appcanto.com/v1/{endpoint}`
-- **인증 방식:** 개인 Bearer 토큰 (`Authorization: Bearer act_...`)
+- **인증 방식:** 고정된 개인 Bearer 키 (`Authorization: Bearer act_...`). OAuth 2.1은 아직 지원하지 않습니다.
 
 ---
 
@@ -93,9 +94,9 @@ curl -H "Authorization: Bearer YOUR_API_KEY" \
 
 ## 제공 도구 목록
 
-모든 금액은 스토어 수수료 차감 후 **원화(KRW)** 기준이며, 날짜는 **한국 표준시(KST, UTC+9)** 기준입니다. 공유받은 앱 중 금액이 숨겨진 앱은 금액 필드가 `null`로 반환됩니다.
+MCP와 REST의 금액은 앱에서 고른 표시 통화와 관계없이 항상 스토어 수수료 차감 후 **원화(KRW)**입니다. 다른 통화는 보고 날짜마다 그날 환율로 바꿉니다. 조회 기간은 **한국 표준시(KST, UTC+9)**, `data_as_of`는 UTC 기준입니다. 공유받은 앱 중 금액이 숨겨진 앱은 금액 필드가 `null`로 반환됩니다.
 
-### 읽기 전용 도구 (12개 — 재무 권한 · 관리자 권한 공통)
+### 읽기 전용 도구 (12개, 재무 권한 · 관리자 권한 공통)
 
 | 도구 이름 | 설명 | 주요 파라미터 |
 | --- | --- | --- |
@@ -112,7 +113,23 @@ curl -H "Authorization: Bearer YOUR_API_KEY" \
 | `get_keyword_advice` | Appcanto 앱에서 마지막으로 받은 AI ASO 키워드 추천(추천 키워드, 제거 후보, 100자 키워드 필드 초안) 조회 *(프로·맥스 요금제)*. | `app` *(필수)*, `country` |
 | `get_subscriptions` | App Store·Google Play 구독 지표 요약: 현재 유료 구독자, 무료 체험, 결제 문제, 체험→유료 전환율, 갱신, 자발/비자발 해지, 해지 사유, 환불, 구독 수익, 일별 추이. | `app`, `from`, `to` |
 
-### 관리 도구 (9개 — 관리자 권한 키 전용)
+### 기준 시각·금액 성격 필드 (v1.4.0)
+
+`list_apps`, `get_metrics`, `get_payouts`, `get_subscriptions` 응답에는 숫자가 언제 기준인지, 금액을 어떻게 계산했는지 알려 주는 필드가 함께 들어 있습니다. v1.3.0 필드의 이름과 모양은 그대로입니다.
+
+| 필드 | 뜻 |
+| --- | --- |
+| `data_as_of` | Appcanto가 데이터를 마지막으로 가져온 시각(ISO 8601, UTC). 요청한 시각이 아닙니다. 연결이 여러 개면 가장 오래된 시각이고, 하나라도 모르면 `null`입니다. `list_apps`는 앱마다도 줍니다. |
+| `latest_finalized_report_date` | 플랫폼의 보고 기간이 마감됐다고 보는 마지막 날. 플랫폼별 보고 일정으로 계산한 값이며, 플랫폼이 보내 준 확정 통보가 아닙니다. 이 뒤 날짜의 숫자는 바뀔 수 있습니다. 연결이 여러 개면 가장 이른 날이고, 하나라도 모르면 `null`입니다. `list_apps`는 앱마다도 줍니다. |
+| `sources[]` | 같은 정보를 플랫폼별로 나눈 목록: `provider`, `data_as_of`, `latest_report_date`(보고서 데이터가 있는 마지막 날), `latest_finalized_report_date`. |
+| `amount_basis` | `estimated`(추정) 또는 `settled`(정산 확정). 아직 정산 보고서를 가져오지 않아 **지금은 항상 `estimated`**입니다. 금액이 아닌 지표에는 없습니다. `get_payouts`는 정산 건마다도 줍니다. |
+| `fx_as_of` | 원화로 바꿀 때 쓴 가장 최근 환율 기준일. 바꾼 금액이 없거나 확인하지 못하면 `null`입니다. 날짜마다 그날 환율을 쓰며, 기간과 방식은 `fx` 객체에 있습니다. 금액이 아닌 지표에는 없습니다. |
+| `comparison` | `list_apps`에만 있습니다. 비교한 이번 달(`current`)과 지난달 같은 기간(`previous`)의 `from`, `to`, `days`. 시간대는 `Asia/Seoul`입니다. |
+
+- `latest_finalized_report_date` 이전 날짜라도 금액이 실제 입금액과 같다는 뜻은 아닙니다. 금액의 성격은 `amount_basis`로 확인하세요.
+- `get_payouts`의 `settled`는 번 달이 마감됐는지를 달력 규칙으로 표시한 값이며, 금액이 확정됐다는 뜻이 아닙니다.
+
+### 관리 도구 (9개, 관리자 권한 키 전용)
 
 관리 도구는 **관리자 권한** API 키와 워크스페이스 편집/소유자 권한이 필요합니다. 서버 지침에 따라 AI는 변경 도구를 호출하기 전에 사용자에게 먼저 확인을 요청합니다.
 
@@ -151,6 +168,7 @@ curl -H "Authorization: Bearer YOUR_API_KEY" \
 - **삭제 불가 설계:** 어떤 API 키로도 앱 삭제, 플랫폼 연결 삭제, 수익 데이터 삭제, 수동 동기화 요청은 불가능합니다.
 - **DB 행 수준 보안(RLS):** 모든 요청은 키 소유자의 PostgreSQL RLS 권한으로 실행되며, 공유 시 금액이 숨겨진 앱은 금액이 노출되지 않습니다.
 - **토큰 해시 저장:** API 키는 서버에 SHA-256 해시로만 저장되며, **설정 › 통합**에서 언제든 즉시 폐기할 수 있습니다.
+- **도구 호출 기록:** 도구를 부를 때마다 키의 내부 ID(`credential_id`), 계정 ID, 도구 이름, 결과, 걸린 시간을 서버 로그에 남깁니다. 이 기록에 `act_...` 키 자체, 인자, 오류 문장은 넣지 않으며 `credential_id`는 도구 응답에 들어 있지 않습니다.
 - **스토어 읽기 전용 연결:** Google Play, AdMob, AdSense, GA4는 읽기 전용 스코프로 연결하고, App Store Connect는 Finance 역할 팀 키를 권장합니다. 모든 연결 키는 개별 암호화해 서버에만 보관합니다.
 - 자세한 보안 구조는 [Appcanto 보안 페이지](https://appcanto.com/security)에서 확인할 수 있습니다.
 
@@ -178,7 +196,7 @@ MCP 서버는 **무료 요금제를 포함한 모든 요금제**에서 사용할
 - **iOS 앱 (App Store):** [App Store에서 Appcanto 보기](https://apps.apple.com/app/id6839913002)
 - **Android 사전 등록:** [appcanto.com/#waitlist](https://appcanto.com/#waitlist)
 - **보안 안내:** [appcanto.com/security](https://appcanto.com/security)
-- **2026–2027 정산 캘린더:** [appcanto.com/payout-calendar](https://appcanto.com/payout-calendar)
+- **2026-2027 정산 캘린더:** [appcanto.com/payout-calendar](https://appcanto.com/payout-calendar)
 - **요금제:** [appcanto.com/pricing](https://appcanto.com/pricing)
 - **문의:** `support@appcanto.com`
 
